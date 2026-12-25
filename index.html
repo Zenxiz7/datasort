@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ross Gequilapo — Tech &amp; Operations Virtual Assistant | Live Data &amp; Doc Organizer</title>
+  <meta name="description" content="Portfolio of Ross Mathew Philip C. Gequilapo — Tech-Savvy Operations & Data Virtual Assistant. Try the live browser-based Document & Data Organizer." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Client-side Libraries (100% browser-based, privacy-first) -->
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Sticky Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark">RG</span>
+        <span class="brand-text">
+          <strong>Ross Gequilapo</strong>
+          <small>Tech &amp; Ops VA</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#live-tool" class="nav-pill">
+          <i data-lucide="sparkles"></i>
+          Live Organizer
+        </a>
+        <a href="#services">Services</a>
+        <a href="#credentials">Projects &amp; Certs</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle Light / Dark Mode">
+          <i data-lucide="moon" class="icon-moon"></i>
+          <i data-lucide="sun" class="icon-sun"></i>
+        </button>
+        <a href="#contact" class="btn btn-primary btn-sm">Hire Me</a>
+        <button id="mobileMenuBtn" class="icon-btn mobile-only" type="button" aria-label="Toggle menu">
+          <i data-lucide="menu"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobileMenu" class="mobile-menu" hidden>
+      <a href="#live-tool">Live Organizer Tool</a>
+      <a href="#services">VA Services</a>
+      <a href="#credentials">Projects &amp; Credentials</a>
+      <a href="#contact">Contact &amp; Hire</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="status-badge">
+            <span class="pulse-dot"></span>
+            Available for Part-Time Remote VA Roles &bull; Flexible Timezone Overlap
+          </div>
+          <h1>Tech-Savvy <span class="accent">Operations &amp; Data</span> Virtual Assistant</h1>
+          <p class="hero-lead">
+            Hi, I’m <strong>Ross Mathew Philip C. Gequilapo</strong> — a 3rd-year BS Computer Science student (ISAT U), Cisco-certified in Data Analytics, and regional cybersecurity placer. I help busy founders clean messy data, organize documents, manage inboxes/SOPs, and build lightweight tools that save hours every week.
+          </p>
+          <div class="hero-cta">
+            <a href="#live-tool" class="btn btn-primary btn-lg">
+              <i data-lucide="wand-2"></i>
+              Try My Live Data &amp; Doc Organizer
+            </a>
+            <a href="#services" class="btn btn-secondary btn-lg">
+              Explore VA Services
+            </a>
+          </div>
+          <div class="trust-strip">
+            <div class="trust-item">
+              <i data-lucide="shield-check"></i>
+              <span><strong>Privacy-First</strong> (Cybersecurity Trained)</span>
+            </div>
+            <div class="trust-item">
+              <i data-lucide="bar-chart-3"></i>
+              <span><strong>Cisco NetAcad</strong> Data Analytics</span>
+            </div>
+            <div class="trust-item">
+              <i data-lucide="message-square-check"></i>
+              <span><strong>Mayor &amp; PIO</strong> Exec Comms</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-card">
+          <div class="hero-card-header">
+            <span class="badge badge-teal">Quick Profile</span>
+            <span class="mono-tag">Iloilo City, PH &bull; Remote</span>
+          </div>
+          <ul class="profile-highlights">
+            <li>
+              <i data-lucide="database"></i>
+              <div>
+                <strong>Data &amp; Spreadsheet Ops</strong>
+                <p>CSV/Excel cleanup, validation, SQL, KPI dashboards</p>
+              </div>
+            </li>
+            <li>
+              <i data-lucide="file-scan"></i>
+              <div>
+                <strong>AI/OCR Document Audits</strong>
+                <p>Invoice/receipt verification &amp; compliance checking</p>
+              </div>
+            </li>
+            <li>
+              <i data-lucide="mail-check"></i>
+              <div>
+                <strong>Admin &amp; Executive Support</strong>
+                <p>Inbox handling, scheduling, SOPs &amp; stakeholder updates</p>
+              </div>
+            </li>
+            <li>
+              <i data-lucide="code-2"></i>
+              <div>
+                <strong>Custom Mini-Tools</strong>
+                <p>HTML/CSS/JS, Python scripting &amp; workflow automation</p>
+              </div>
+            </li>
+          </ul>
+          <div class="hero-card-footer">
+            <span>Want proof of how I work?</span>
+            <a href="#live-tool" class="inline-link">Test my tool below &rarr;</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- LIVE TOOL SECTION -->
+    <section id="live-tool" class="tool-section">
+      <div class="container">
+        <div class="section-header tool-header">
+          <div>
+            <span class="eyebrow">Interactive Portfolio Tool &bull; 100% Browser-Based</span>
+            <h2>DataSort VA — Smart Document &amp; Data Organizer</h2>
+            <p>
+              Drop spreadsheets (<strong>CSV, Excel</strong>) or documents (<strong>PDF, DOCX, TXT, JSON</strong>). Auto-categorize files, define your <strong>own custom categories before cleaning</strong>, audit data health, and export client-ready reports.
+            </p>
+          </div>
+          <div class="tool-header-actions">
+            <div class="privacy-pill" title="All parsing happens locally in your browser">
+              <i data-lucide="lock"></i>
+              <span>100% Local &amp; Private</span>
+            </div>
+            <button id="loadSampleBtn" class="btn btn-outline" type="button">
+              <i data-lucide="flask-conical"></i>
+              Load Sample Messy Pack
+            </button>
+            <button id="resetAllBtn" class="btn btn-ghost" type="button" title="Clear all files and rules">
+              <i data-lucide="rotate-ccw"></i>
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Stepper -->
+        <div class="stepper" role="tablist" aria-label="Organizer workflow steps">
+          <div class="step-pill active" data-step-indicator="1">
+            <span class="step-num">1</span>
+            <div>
+              <strong>Drop &amp; Auto-Categorize</strong>
+              <small>CSV, XLSX, PDF, DOCX, TXT</small>
+            </div>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-pill" data-step-indicator="2">
+            <span class="step-num">2</span>
+            <div>
+              <strong>Custom Categories</strong>
+              <small>Type your own rules pre-clean</small>
+            </div>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-pill" data-step-indicator="3">
+            <span class="step-num">3</span>
+            <div>
+              <strong>Clean, Audit &amp; Export</strong>
+              <small>Charts, KPIs &amp; CSV/Excel</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 1: Universal Multi-File Drop Zone -->
+        <div class="workspace-card">
+          <div class="card-title-row">
+            <h3><span class="step-badge">Step 1</span> Universal Drop Zone &amp; File Auto-Categorizer</h3>
+            <span id="fileCountSummary" class="muted-text">No files loaded yet</span>
+          </div>
+
+          <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Drop files here or click to browse">
+            <input id="fileInput" type="file" multiple accept=".csv,.tsv,.xlsx,.xls,.pdf,.docx,.txt,.json" hidden />
+            <div class="drop-icon">
+              <i data-lucide="upload-cloud"></i>
+            </div>
+            <h4>Drag &amp; drop any mix of files here, or <span class="accent-underline">browse</span></h4>
+            <p>Supports <strong>.CSV, .XLSX, .XLS, .PDF, .DOCX, .TXT, .JSON</strong> — files are automatically parsed and categorized by content.</p>
+            <div class="format-chips">
+              <span class="chip">CSV / Excel</span>
+              <span class="chip">PDF Text Extract</span>
+              <span class="chip">Word (.docx)</span>
+              <span class="chip">TXT / JSON</span>
+            </div>
+          </div>
+
+          <!-- Uploaded Files Auto-Categorized List -->
+          <div id="uploadedFilesWrap" class="uploaded-files-wrap" hidden>
+            <div class="sub-header">
+              <h4>Auto-Categorized Files</h4>
+              <span class="muted-text">Each file is automatically classified based on its format &amp; content</span>
+            </div>
+            <div id="uploadedFilesGrid" class="files-grid"></div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Pre-Clean Custom Categorizer -->
+        <div class="workspace-card">
+          <div class="card-title-row">
+            <div>
+              <h3><span class="step-badge">Step 2</span> Pre-Clean Custom Categorizer</h3>
+              <p class="card-sub">Type your own categories and matching rules <strong>before</strong> cleaning your data. Every row or document matching your rule gets tagged automatically.</p>
+            </div>
+            <div class="preset-bar">
+              <span class="preset-label">Quick Presets:</span>
+              <button type="button" class="chip-btn" data-preset="leads">Sales Leads</button>
+              <button type="button" class="chip-btn" data-preset="expenses">Expenses / Finance</button>
+              <button type="button" class="chip-btn" data-preset="docs">Document Triage</button>
+              <button type="button" class="chip-btn" data-preset="emailType">Work vs. Personal</button>
+            </div>
+          </div>
+
+          <form id="customRuleForm" class="rule-builder-form">
+            <div class="form-group">
+              <label for="ruleCategory">Category Name</label>
+              <input id="ruleCategory" type="text" placeholder="e.g., Hot Lead, Urgent Invoice, VIP" required />
+            </div>
+
+            <div class="form-group">
+              <label for="ruleField">Scan Column / Field</label>
+              <select id="ruleField">
+                <option value="__ALL__">All Fields / Full Content</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="ruleOperator">Condition</label>
+              <select id="ruleOperator">
+                <option value="contains">Contains any keyword</option>
+                <option value="not_contains">Does NOT contain</option>
+                <option value="gt">Greater than (number)</option>
+                <option value="lt">Less than (number)</option>
+                <option value="equals">Exact match</option>
+              </select>
+            </div>
+
+            <div class="form-group form-group-wide">
+              <label for="ruleKeywords">Keywords or Value <small>(comma-separated)</small></label>
+              <input id="ruleKeywords" type="text" placeholder="e.g., CEO, Founder, Director, urgent" required />
+            </div>
+
+            <div class="form-group form-group-sm">
+              <label for="ruleColor">Tag Color</label>
+              <select id="ruleColor">
+                <option value="teal">Teal</option>
+                <option value="emerald">Emerald</option>
+                <option value="blue">Blue</option>
+                <option value="amber">Amber</option>
+                <option value="rose">Rose</option>
+                <option value="violet">Violet</option>
+              </select>
+            </div>
+
+            <div class="form-group form-group-btn">
+              <label>&nbsp;</label>
+              <button type="submit" class="btn btn-primary">
+                <i data-lucide="plus"></i>
+                Add Category
+              </button>
+            </div>
+          </form>
+
+          <!-- Active Custom Rules List -->
+          <div class="rules-list-wrap">
+            <div class="sub-header">
+              <h4>Active Custom Rules <span id="ruleCountBadge" class="count-pill">0</span></h4>
+              <span id="liveMatchPreview" class="muted-text">Add rules above or pick a preset to auto-tag your data before cleaning</span>
+            </div>
+            <div id="rulesList" class="rules-list">
+              <div class="empty-inline">No custom category rules yet. Type a category name &amp; keywords above, or click a Quick Preset!</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Cleaning Options + Audit & Export -->
+        <div class="workspace-card">
+          <div class="card-title-row">
+            <div>
+              <h3><span class="step-badge">Step 3</span> Clean Data, Audit Quality &amp; Export</h3>
+              <p class="card-sub">Select the cleanup actions you want, then run the audit to view your dashboard and download clean files.</p>
+            </div>
+            <button id="runCleanBtn" class="btn btn-primary btn-lg" type="button" disabled>
+              <i data-lucide="play"></i>
+              Run Clean &amp; Categorize
+            </button>
+          </div>
+
+          <div class="clean-options-grid">
+            <label class="toggle-card">
+              <input type="checkbox" id="optDedupe" checked />
+              <div>
+                <strong>Remove Duplicates</strong>
+                <small>Deduplicate exact rows or matching emails</small>
+              </div>
+            </label>
+            <label class="toggle-card">
+              <input type="checkbox" id="optTrim" checked />
+              <div>
+                <strong>Trim &amp; Fix Spacing</strong>
+                <small>Strip extra spaces &amp; invisible line breaks</small>
+              </div>
+            </label>
+            <label class="toggle-card">
+              <input type="checkbox" id="optCase" checked />
+              <div>
+                <strong>Standardize Casing</strong>
+                <small>Title-case names &amp; lowercase emails</small>
+              </div>
+            </label>
+            <label class="toggle-card">
+              <input type="checkbox" id="optValidateEmail" checked />
+              <div>
+                <strong>Validate Emails &amp; Missing Data</strong>
+                <small>Flag broken emails &amp; empty key fields</small>
+              </div>
+            </label>
+            <label class="toggle-card">
+              <input type="checkbox" id="optDropEmpty" checked />
+              <div>
+                <strong>Remove Blank Rows</strong>
+                <small>Drop completely empty spreadsheet rows</small>
+              </div>
+            </label>
+          </div>
+
+          <!-- Results Dashboard (shown after cleaning or live preview) -->
+          <div id="resultsDashboard" class="results-dashboard" hidden>
+            <hr class="divider" />
+
+            <!-- KPI Cards -->
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <span class="kpi-label">Total Records</span>
+                <strong id="kpiTotal" class="kpi-value">0</strong>
+                <small id="kpiFilesSub" class="kpi-sub">from 0 files</small>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Duplicates Removed</span>
+                <strong id="kpiDupes" class="kpi-value">0</strong>
+                <small class="kpi-sub">automatically cleaned</small>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Categorized Records</span>
+                <strong id="kpiCategorized" class="kpi-value">0</strong>
+                <small id="kpiCatSub" class="kpi-sub">matched custom/auto rules</small>
+              </div>
+              <div class="kpi-card kpi-highlight">
+                <span class="kpi-label">Data Health Score</span>
+                <strong id="kpiHealth" class="kpi-value">100%</strong>
+                <small id="kpiIssuesSub" class="kpi-sub">0 issues flagged</small>
+              </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-grid">
+              <div class="chart-card">
+                <h4>Category Breakdown</h4>
+                <div class="chart-wrap">
+                  <canvas id="categoryChart"></canvas>
+                </div>
+              </div>
+              <div class="chart-card">
+                <h4>Data Quality Audit</h4>
+                <div class="chart-wrap">
+                  <canvas id="qualityChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Table Controls & Export -->
+            <div class="table-toolbar">
+              <div class="toolbar-left">
+                <div class="search-box">
+                  <i data-lucide="search"></i>
+                  <input id="tableSearch" type="text" placeholder="Search records, categories, or files..." />
+                </div>
+                <div id="categoryFilterPills" class="filter-pills"></div>
+              </div>
+              <div class="toolbar-right">
+                <button id="exportCsvBtn" class="btn btn-secondary btn-sm" type="button">
+                  <i data-lucide="file-spreadsheet"></i>
+                  Export CSV
+                </button>
+                <button id="exportXlsxBtn" class="btn btn-secondary btn-sm" type="button">
+                  <i data-lucide="table"></i>
+                  Export Excel (.xlsx)
+                </button>
+                <button id="copySummaryBtn" class="btn btn-outline btn-sm" type="button">
+                  <i data-lucide="clipboard-copy"></i>
+                  Copy Client Report
+                </button>
+              </div>
+            </div>
+
+            <!-- Clean Data Table -->
+            <div class="table-scroll">
+              <table id="dataTable" class="data-table">
+                <thead id="tableHead"></thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+            </div>
+            <div id="tableFooterNote" class="table-footer-note"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES SECTION -->
+    <section id="services" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">How I Can Help Your Business</span>
+          <h2>Virtual Assistant &amp; Operations Services</h2>
+          <p>Combining reliable day-to-day administrative support with Computer Science problem-solving and strict data confidentiality.</p>
+        </div>
+
+        <div class="cards-grid-4">
+          <article class="feature-card">
+            <div class="feature-icon"><i data-lucide="spreadsheet"></i></div>
+            <h3>Data Cleanup &amp; Reporting</h3>
+            <p>Lead list deduplication, spreadsheet automation, data validation, SQL queries, and clean KPI dashboards ready for decision-making.</p>
+            <ul class="mini-list">
+              <li>Excel &amp; Google Sheets</li>
+              <li>CSV / CRM Hygiene</li>
+              <li>Cisco Data Analytics Trained</li>
+            </ul>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon"><i data-lucide="inbox"></i></div>
+            <h3>Executive Admin &amp; Comms</h3>
+            <p>Structured inbox triage, calendar coordination, stakeholder messaging, meeting recaps, and clear SOP documentation.</p>
+            <ul class="mini-list">
+              <li>Inbox Zero Workflows</li>
+              <li>Scheduling &amp; Follow-ups</li>
+              <li>Classroom Mayor &amp; PIO Ops</li>
+            </ul>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon"><i data-lucide="file-check-2"></i></div>
+            <h3>Document &amp; Billing Audits</h3>
+            <p>Accurate cross-checking of invoices, receipts, and compliance documents using AI/OCR workflows to catch discrepancies fast.</p>
+            <ul class="mini-list">
+              <li>Expense &amp; Invoice Prep</li>
+              <li>Compliance Cross-Checking</li>
+              <li>High-Accuracy Auditing</li>
+            </ul>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon"><i data-lucide="wrench"></i></div>
+            <h3>Custom Mini-Tools &amp; Security</h3>
+            <p>Lightweight browser tools and Python scripts to eliminate repetitive manual work—built with cybersecurity-grade respect for confidentiality.</p>
+            <ul class="mini-list">
+              <li>HTML / CSS / JS / Python</li>
+              <li>Privacy-First Local Tools</li>
+              <li>Hack4Gov Regional Top 4</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREDENTIALS & PROJECTS SECTION -->
+    <section id="credentials" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Track Record</span>
+          <h2>Featured Projects &amp; Credentials</h2>
+          <p>Real technical projects, competitive analytical awards, and hands-on leadership from Iloilo Science and Technology University (ISAT U).</p>
+        </div>
+
+        <div class="credentials-grid">
+          <div class="cred-col">
+            <h3 class="col-title"><i data-lucide="folder-kanban"></i> Technical &amp; VA Projects</h3>
+
+            <article class="project-card">
+              <div class="project-top">
+                <h4>Billify — AI-Powered Hospital Bill OCR &amp; Compliance Scanner</h4>
+                <span class="badge badge-teal">HTML &bull; CSS &bull; JS &bull; SQL &bull; AI/OCR</span>
+              </div>
+              <p>Built with a student engineering team to scan itemized hospital bills via OCR and cross-reference line items against official DOH Annex A–F schedules to highlight billing discrepancies.</p>
+              <span class="va-relevance"><strong>VA Relevance:</strong> Proves high-accuracy document verification, billing audits, and structured data extraction.</span>
+            </article>
+
+            <article class="project-card">
+              <div class="project-top">
+                <h4>DataSort VA — Smart Document &amp; Data Organizer</h4>
+                <span class="badge badge-teal">Live Above</span>
+              </div>
+              <p>Privacy-first browser web app supporting CSV, Excel, PDF, and Word files with automatic file classification, custom pre-clean categorization rules, and instant KPI dashboards.</p>
+              <span class="va-relevance"><strong>VA Relevance:</strong> Automates hours of manual lead-list cleaning, document sorting, and client reporting.</span>
+            </article>
+
+            <article class="project-card">
+              <div class="project-top">
+                <h4>Ilonggo Food Locations — Local Culinary Discovery App</h4>
+                <span class="badge badge-neutral">Dart &bull; Mobile App</span>
+              </div>
+              <p>Organized dish descriptions, taste profiles, pricing records, and venue details into a searchable local directory.</p>
+              <span class="va-relevance"><strong>VA Relevance:</strong> Demonstrates clean catalog/directory management and structured metadata organization.</span>
+            </article>
+          </div>
+
+          <div class="cred-col">
+            <h3 class="col-title"><i data-lucide="award"></i> Certifications &amp; Leadership</h3>
+
+            <div class="timeline-list">
+              <div class="timeline-item">
+                <span class="timeline-dot"></span>
+                <div>
+                  <div class="timeline-head">
+                    <strong>Data Analytics Certificate</strong>
+                    <span class="mono-tag">Cisco NetAcad</span>
+                  </div>
+                  <p>Formal training in data cleaning, structured analysis, validation, and turning raw datasets into clear, decision-ready findings.</p>
+                </div>
+              </div>
+
+              <div class="timeline-item">
+                <span class="timeline-dot"></span>
+                <div>
+                  <div class="timeline-head">
+                    <strong>4th Place — Hack4Gov Regionals &amp; Raijin CTF</strong>
+                    <span class="mono-tag">Cybersecurity</span>
+                  </div>
+                  <p>Top-four regional finish solving timed investigative &amp; network packet challenges using Kali Linux and Python—bringing strong confidentiality habits to client operations.</p>
+                </div>
+              </div>
+
+              <div class="timeline-item">
+                <span class="timeline-dot"></span>
+                <div>
+                  <div class="timeline-head">
+                    <strong>Classroom Mayor &amp; Public Information Officer (PIO)</strong>
+                    <span class="mono-tag">ISAT U &bull; BSCS</span>
+                  </div>
+                  <p>Primary liaison between faculty and students; managed official announcements, schedules, deadline follow-ups, and clear written communications.</p>
+                </div>
+              </div>
+
+              <div class="timeline-item">
+                <span class="timeline-dot"></span>
+                <div>
+                  <div class="timeline-head">
+                    <strong>B.S. in Computer Science (3rd Year)</strong>
+                    <span class="mono-tag">2024 – 2027</span>
+                  </div>
+                  <p>Iloilo Science and Technology University (ISAT U), Iloilo City, Philippines.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact" class="section">
+      <div class="container">
+        <div class="contact-box">
+          <div class="contact-info">
+            <span class="eyebrow">Let’s Work Together</span>
+            <h2>Need a reliable Tech &amp; Ops VA?</h2>
+            <p>
+              I’m available for part-time remote roles (15–25 hrs/week) or project-based data/document cleanup side quests. Send a quick brief and I’ll reply promptly.
+            </p>
+            <div class="contact-links">
+              <a href="mailto:rossmathewphilipgequilapo@gmail.com" class="contact-link-item">
+                <i data-lucide="mail"></i>
+                <span>rossmathewphilipgequilapo@gmail.com</span>
+              </a>
+              <a href="tel:+639087160466" class="contact-link-item">
+                <i data-lucide="phone"></i>
+                <span>+63 908 716 0466</span>
+              </a>
+              <div class="contact-link-item">
+                <i data-lucide="map-pin"></i>
+                <span>Iloilo City, Philippines (Open to Remote Worldwide)</span>
+              </div>
+            </div>
+          </div>
+
+          <form id="contactForm" class="contact-form">
+            <div class="form-group">
+              <label for="clientName">Your Name</label>
+              <input id="clientName" type="text" placeholder="Jane Doe" required />
+            </div>
+            <div class="form-group">
+              <label for="clientEmail">Your Email</label>
+              <input id="clientEmail" type="email" placeholder="jane@company.com" required />
+            </div>
+            <div class="form-group">
+              <label for="clientNeed">What do you need help with?</label>
+              <select id="clientNeed">
+                <option value="Part-Time Operations / Admin VA">Part-Time Operations / Admin VA</option>
+                <option value="Data Cleanup & Spreadsheet Reporting">Data Cleanup &amp; Spreadsheet Reporting</option>
+                <option value="Document / Invoice Verification">Document / Invoice Verification</option>
+                <option value="Custom Mini-Tool / Automation">Custom Mini-Tool / Automation</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="clientMsg">Quick Details</label>
+              <textarea id="clientMsg" rows="3" placeholder="Tell me about your workflow, tools, or hours needed..." required></textarea>
+            </div>
+            <div class="contact-form-actions">
+              <button type="submit" class="btn btn-primary">
+                <i data-lucide="send"></i>
+                Draft Email to Ross
+              </button>
+              <button type="button" id="copyEmailBtn" class="btn btn-ghost">
+                <i data-lucide="copy"></i>
+                Copy Email
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="yearSpan"></span> Ross Mathew Philip C. Gequilapo &bull; Tech &amp; Operations Virtual Assistant</p>
+      <p class="muted-text">Built with HTML, CSS &amp; JavaScript &bull; 100% Client-Side Privacy</p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
