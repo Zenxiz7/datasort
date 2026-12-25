@@ -1,36 +1,32 @@
 /* =========================================================
-   DataSort VA — Smart Document & Data Organizer + Portfolio
+   DataSort — Smart Document & Data Organizer
    100% Client-Side (CSV, XLSX, PDF, DOCX, TXT, JSON)
    ========================================================= */
 
 (() => {
   "use strict";
 
-  // Configure PDF.js worker if available
   if (window.pdfjsLib) {
     window.pdfjsLib.GlobalWorkerOptions.workerSrc =
       "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
   }
 
-  // ---------- Application State ----------
+  // ---------- State ----------
   const state = {
-    files: [],          // { id, name, ext, size, autoCategory, autoColor, kind, recordCount, records }
-    customRules: [],    // { id, category, field, operator, value, color }
-    cleanedRows: [],    // array of processed row objects
-    allColumns: [],     // detected data columns across uploaded files
-    audit: null,        // { totalRaw, totalClean, dupesRemoved, fixedCount, flaggedCount, categorizedCount, healthScore, categoryCounts }
+    files: [],
+    customRules: [],
+    cleanedRows: [],
+    allColumns: [],
+    audit: null,
     activeFilter: "ALL",
     searchQuery: "",
     charts: { category: null, quality: null },
   };
 
-  // ---------- DOM Helpers ----------
   const $ = (id) => document.getElementById(id);
 
   const els = {
     themeToggle: $("themeToggle"),
-    mobileMenuBtn: $("mobileMenuBtn"),
-    mobileMenu: $("mobileMenu"),
     dropZone: $("dropZone"),
     fileInput: $("fileInput"),
     loadSampleBtn: $("loadSampleBtn"),
@@ -69,8 +65,6 @@
     exportCsvBtn: $("exportCsvBtn"),
     exportXlsxBtn: $("exportXlsxBtn"),
     copySummaryBtn: $("copySummaryBtn"),
-    contactForm: $("contactForm"),
-    copyEmailBtn: $("copyEmailBtn"),
     yearSpan: $("yearSpan"),
     toast: $("toast"),
   };
@@ -79,11 +73,9 @@
   document.addEventListener("DOMContentLoaded", () => {
     if (els.yearSpan) els.yearSpan.textContent = new Date().getFullYear();
     initTheme();
-    initNavigation();
     initDropZone();
     initRuleBuilder();
     initCleaningAndExport();
-    initContact();
     refreshIcons();
   });
 
@@ -101,12 +93,12 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       els.toast.hidden = true;
-    }, 3200);
+    }, 3000);
   }
 
   // ---------- Theme Toggle (Light Default + Dark Toggle) ----------
   function initTheme() {
-    const saved = localStorage.getItem("ross_va_theme");
+    const saved = localStorage.getItem("datasort_theme");
     const theme = saved === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", theme);
 
@@ -114,23 +106,12 @@
       const current = document.documentElement.getAttribute("data-theme");
       const next = current === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("ross_va_theme", next);
+      localStorage.setItem("datasort_theme", next);
       if (state.audit) renderCharts();
     });
   }
 
-  function initNavigation() {
-    els.mobileMenuBtn?.addEventListener("click", () => {
-      els.mobileMenu.hidden = !els.mobileMenu.hidden;
-    });
-    els.mobileMenu?.querySelectorAll("a").forEach((a) => {
-      a.addEventListener("click", () => {
-        els.mobileMenu.hidden = true;
-      });
-    });
-  }
-
-  // ---------- Stepper UI ----------
+  // ---------- Stepper ----------
   function updateStepper(activeStep) {
     document.querySelectorAll("[data-step-indicator]").forEach((el) => {
       const stepNum = Number(el.getAttribute("data-step-indicator"));
@@ -178,8 +159,8 @@
       els.fileInput.value = "";
     });
 
-    els.loadSampleBtn?.addEventListener("click", loadSampleMessyPack);
-    els.resetAllBtn?.addEventListener("click", resetWorkspace);
+    els.loadSampleBtn?.addEventListener("click", loadSampleFiles);
+    els.resetAllBtn?.addEventListener("click", () => resetWorkspace(false));
   }
 
   async function handleFiles(fileList) {
@@ -194,7 +175,7 @@
         }
       } catch (err) {
         console.error("Failed to parse file:", file.name, err);
-        showToast(`Could not parse ${file.name}: ${err.message || "Unsupported content"}`);
+        showToast(`Could not read ${file.name}: ${err.message || "Unsupported file"}`);
       }
     }
 
@@ -204,7 +185,7 @@
       renderRulesList();
       els.runCleanBtn.disabled = false;
       updateStepper(2);
-      showToast(`Loaded & auto-categorized ${added} file${added > 1 ? "s" : ""}!`);
+      showToast(`Loaded & categorized ${added} file${added > 1 ? "s" : ""}`);
     }
   }
 
@@ -280,7 +261,7 @@
       };
     }
 
-    // Document formats: PDF, DOCX, TXT
+    // Documents: PDF, DOCX, TXT
     let extractedText = "";
     if (ext === "pdf") {
       extractedText = await extractPdfText(file);
@@ -300,7 +281,7 @@
     const docRecord = {
       Name: file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " "),
       Email: foundEmails[0] || "",
-      Role_or_Type: auto.label,
+      Type: auto.label,
       Amount: foundAmounts ? foundAmounts[0] : "",
       Notes: cleanText.slice(0, 260) + (cleanText.length > 260 ? "…" : ""),
       _fullText: cleanText,
@@ -323,7 +304,7 @@
 
   async function extractPdfText(file) {
     if (!window.pdfjsLib) {
-      throw new Error("PDF.js library did not load.");
+      throw new Error("PDF reader failed to load.");
     }
     const buf = await file.arrayBuffer();
     const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
@@ -340,27 +321,27 @@
   function classifyContent(filename, text, kind) {
     const hay = (filename + " " + text).toLowerCase();
     if (/(invoice|receipt|subtotal|total due|billing|expense|payment|tax|php|usd|\$\d)/.test(hay)) {
-      return { label: "Invoice / Finance", color: "amber" };
+      return { label: "Finance / Invoice", color: "amber" };
     }
     if (/(lead|prospect|ceo|founder|linkedin|email|phone|company|crm|contact)/.test(hay)) {
-      return { label: "Lead / Contact List", color: "teal" };
+      return { label: "Contacts", color: "teal" };
     }
-    if (/(meeting|minutes|agenda|action items|sop|checklist|standup|sync|onboarding)/.test(hay)) {
-      return { label: "Meeting Notes / SOP", color: "blue" };
+    if (/(meeting|minutes|agenda|action items|notes|checklist|standup|sync)/.test(hay)) {
+      return { label: "Notes / Docs", color: "blue" };
     }
     if (/(contract|agreement|nda|confidential|policy|terms|signature)/.test(hay)) {
-      return { label: "Contract / Legal", color: "violet" };
+      return { label: "Legal / Policy", color: "violet" };
     }
     if (/(inventory|sku|product|stock|price|order|shipping)/.test(hay)) {
       return { label: "Orders / Inventory", color: "emerald" };
     }
     return kind === "spreadsheet"
-      ? { label: "General Dataset", color: "slate" }
-      : { label: "General Document", color: "slate" };
+      ? { label: "Spreadsheet", color: "slate" }
+      : { label: "Document", color: "slate" };
   }
 
   function formatBytes(bytes) {
-    if (!bytes && bytes !== 0) return "Demo";
+    if (!bytes && bytes !== 0) return "Sample";
     if (bytes < 1024) return bytes + " B";
     if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
     return (bytes / (1024 * 1024)).toFixed(1) + " MB";
@@ -376,7 +357,7 @@
     }
 
     els.uploadedFilesWrap.hidden = false;
-    els.fileCountSummary.textContent = `${state.files.length} file${state.files.length > 1 ? "s" : ""} loaded (${totalRecords} total records)`;
+    els.fileCountSummary.textContent = `${state.files.length} file${state.files.length > 1 ? "s" : ""} (${totalRecords} records)`;
 
     els.uploadedFilesGrid.innerHTML = state.files
       .map(
@@ -391,7 +372,7 @@
           <span class="tag tag-${f.autoColor}">${escapeHtml(f.autoCategory)}</span>
         </div>
         <div class="file-meta">
-          <span>${f.kind === "spreadsheet" ? `${f.recordCount} rows` : `${f.wordCount || 0} words extracted`}</span>
+          <span>${f.kind === "spreadsheet" ? `${f.recordCount} rows` : `${f.wordCount || 0} words`}</span>
           <span>&bull;</span>
           <span>${escapeHtml(f.size)}</span>
         </div>
@@ -467,10 +448,9 @@
       els.ruleCategory.value = "";
       els.ruleKeywords.value = "";
       renderRulesList();
-      showToast(`Added custom category "${category}"`);
+      showToast(`Added category "${category}"`);
     });
 
-    // Quick Presets
     document.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-preset")));
     });
@@ -478,23 +458,23 @@
 
   function applyPreset(presetKey) {
     const presets = {
-      leads: [
-        { category: "Hot Decision Maker", field: "__ALL__", operator: "contains", value: "CEO, Founder, Director, VP, Owner", color: "emerald" },
-        { category: "Urgent Follow-Up", field: "__ALL__", operator: "contains", value: "urgent, asap, ready, demo, call", color: "rose" },
-        { category: "High Budget", field: "Budget", operator: "gt", value: "3000", color: "teal" },
+      contacts: [
+        { category: "Key Contact", field: "__ALL__", operator: "contains", value: "CEO, Founder, Director, VP, Owner", color: "emerald" },
+        { category: "Priority", field: "__ALL__", operator: "contains", value: "urgent, asap, priority, call", color: "rose" },
+        { category: "High Value", field: "Amount", operator: "gt", value: "3000", color: "teal" },
       ],
-      expenses: [
-        { category: "SaaS / Software", field: "__ALL__", operator: "contains", value: "cloud, software, subscription, notion, slack, zoom", color: "blue" },
-        { category: "Urgent Invoice", field: "__ALL__", operator: "contains", value: "invoice, due, billing, overdue, payment", color: "amber" },
+      finance: [
+        { category: "Software / SaaS", field: "__ALL__", operator: "contains", value: "cloud, software, subscription, notion, slack, zoom", color: "blue" },
+        { category: "Invoice / Bill", field: "__ALL__", operator: "contains", value: "invoice, due, billing, overdue, payment", color: "amber" },
       ],
       docs: [
-        { category: "Finance & Billing", field: "__ALL__", operator: "contains", value: "invoice, receipt, billing, total due, usd, php", color: "amber" },
-        { category: "Action / Meeting", field: "__ALL__", operator: "contains", value: "meeting, action items, agenda, follow-up, sync", color: "blue" },
-        { category: "Client Contacts", field: "__ALL__", operator: "contains", value: "lead, founder, manager, prospect", color: "teal" },
+        { category: "Finance", field: "__ALL__", operator: "contains", value: "invoice, receipt, billing, total due, usd, php", color: "amber" },
+        { category: "Meeting Notes", field: "__ALL__", operator: "contains", value: "meeting, action items, agenda, follow-up, sync", color: "blue" },
+        { category: "Directory", field: "__ALL__", operator: "contains", value: "contact, founder, manager, company", color: "teal" },
       ],
       emailType: [
         { category: "Personal Email", field: "Email", operator: "contains", value: "gmail.com, yahoo.com, hotmail.com", color: "amber" },
-        { category: "Work Domain", field: "Email", operator: "not_contains", value: "gmail.com, yahoo.com, hotmail.com", color: "teal" },
+        { category: "Work Email", field: "Email", operator: "not_contains", value: "gmail.com, yahoo.com, hotmail.com", color: "teal" },
       ],
     };
 
@@ -510,7 +490,7 @@
     });
 
     renderRulesList();
-    showToast(`Applied "${presetKey}" category preset!`);
+    showToast(`Preset added`);
   }
 
   function evaluateRuleOnRecord(rule, record) {
@@ -552,14 +532,14 @@
 
     if (!state.customRules.length) {
       els.rulesList.innerHTML =
-        `<div class="empty-inline">No custom category rules yet. Type a category name &amp; keywords above, or click a Quick Preset!</div>`;
+        `<div class="empty-inline">No custom categories yet. Type one above or click a preset to get started.</div>`;
       els.liveMatchPreview.textContent = rawRecords.length
-        ? `${rawRecords.length} records ready — add custom rules above or run clean with auto-categories`
-        : "Add rules above or pick a preset to auto-tag your data before cleaning";
+        ? `${rawRecords.length} records ready — add custom rules or clean with auto-categories`
+        : "Add a rule above or pick a preset to tag your data before cleaning";
       return;
     }
 
-    let matchedSet = new Set();
+    const matchedSet = new Set();
     const opLabels = {
       contains: "contains",
       not_contains: "excludes",
@@ -589,8 +569,8 @@
       .join("");
 
     els.liveMatchPreview.textContent = rawRecords.length
-      ? `Live pre-clean preview: ${matchedSet.size} of ${rawRecords.length} records match your custom categories`
-      : `${state.customRules.length} custom rule${state.customRules.length > 1 ? "s" : ""} ready — drop files in Step 1 to see live matches`;
+      ? `Pre-clean preview: ${matchedSet.size} of ${rawRecords.length} records match your custom categories`
+      : `${state.customRules.length} rule${state.customRules.length > 1 ? "s" : ""} ready — drop files in Step 1`;
 
     els.rulesList.querySelectorAll("[data-del-rule]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -601,7 +581,7 @@
     });
   }
 
-  // ---------- Step 3: Cleaning, Auditing & Export ----------
+  // ---------- Step 3: Clean, Audit & Export ----------
   function initCleaningAndExport() {
     els.runCleanBtn?.addEventListener("click", runCleanAndAudit);
     els.tableSearch?.addEventListener("input", (e) => {
@@ -610,13 +590,13 @@
     });
     els.exportCsvBtn?.addEventListener("click", exportCleanCsv);
     els.exportXlsxBtn?.addEventListener("click", exportCleanXlsx);
-    els.copySummaryBtn?.addEventListener("click", copyClientReport);
+    els.copySummaryBtn?.addEventListener("click", copySummaryReport);
   }
 
   function runCleanAndAudit() {
     const rawRecords = getAllRawRecords();
     if (!rawRecords.length) {
-      showToast("Drop at least one file (or load the sample pack) first.");
+      showToast("Drop at least one file (or load sample files) first.");
       return;
     }
 
@@ -641,7 +621,6 @@
       let nonEmptyFields = 0;
       const issues = [];
 
-      // Normalize visible columns
       for (const col of state.allColumns) {
         let val = raw[col] === undefined || raw[col] === null ? "" : String(raw[col]);
         const orig = val;
@@ -670,7 +649,6 @@
         continue;
       }
 
-      // Apply Pre-Clean Custom Categories first; fallback to Auto File Category
       const matchedRule = state.customRules.find((rule) =>
         evaluateRuleOnRecord(rule, { ...row, _fullText: raw._fullText || "", _sourceFile: raw._sourceFile })
       );
@@ -679,7 +657,6 @@
       const finalColor = matchedRule ? matchedRule.color : raw._autoFileColor || "slate";
       if (matchedRule || raw._autoFileCategory) categorizedCount++;
 
-      // Deduplicate by email (if present) or full content fingerprint
       if (doDedupe) {
         const emailCol = state.allColumns.find((c) => c.toLowerCase().includes("email"));
         const emailVal = emailCol ? (row[emailCol] || "").toLowerCase() : "";
@@ -694,14 +671,13 @@
         seenKeys.add(dedupeKey);
       }
 
-      // Validate emails & missing key fields
       if (doValidate) {
         const emailCol = state.allColumns.find((c) => c.toLowerCase().includes("email"));
         if (emailCol) {
           const em = row[emailCol];
           if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) {
             issues.push("Invalid email");
-          } else if (!em && raw._autoFileCategory === "Lead / Contact List") {
+          } else if (!em && raw._autoFileCategory === "Contacts") {
             issues.push("Missing email");
           }
         }
@@ -755,7 +731,7 @@
     updateStepper(3);
     els.resultsDashboard.hidden = false;
     els.resultsDashboard.scrollIntoView({ behavior: "smooth", block: "start" });
-    showToast(`Audit complete! ${totalClean} records organized (${healthScore}% health score).`);
+    showToast(`Done — ${totalClean} records organized (${healthScore}% health)`);
   }
 
   function toTitleCase(str) {
@@ -772,10 +748,9 @@
     els.kpiFilesSub.textContent = `from ${state.files.length} file${state.files.length === 1 ? "" : "s"}`;
     els.kpiDupes.textContent = String(a.dupesRemoved);
     els.kpiCategorized.textContent = String(a.categorizedCount);
-    els.kpiCatSub.textContent = `${Object.keys(a.categoryCounts).length} distinct categories`;
+    els.kpiCatSub.textContent = `${Object.keys(a.categoryCounts).length} categories`;
     els.kpiHealth.textContent = `${a.healthScore}%`;
-    els.kpiIssuesSub.textContent = `${a.flaggedCount} flagged &bull; ${a.fixedCount} auto-fixed`;
-    els.kpiIssuesSub.innerHTML = `${a.flaggedCount} flagged &bull; ${a.fixedCount} auto-fixed`;
+    els.kpiIssuesSub.innerHTML = `${a.flaggedCount} flagged &bull; ${a.fixedCount} fixed`;
 
     renderFilterPills();
     renderCharts();
@@ -909,7 +884,7 @@
 
   function getExportableRows() {
     return state.cleanedRows.map((row) => {
-      const out = { Category: row.Category, Audit_Status: row.Status, Audit_Notes: row._issues || "" };
+      const out = { Category: row.Category, Status: row.Status, Notes_Flag: row._issues || "" };
       state.allColumns.forEach((col) => {
         out[col] = row[col] ?? "";
       });
@@ -921,8 +896,8 @@
   function exportCleanCsv() {
     if (!state.cleanedRows.length) return;
     const csv = window.Papa.unparse(getExportableRows());
-    downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8;" }), "datasort-va-cleaned.csv");
-    showToast("Downloaded cleaned CSV!");
+    downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8;" }), "datasort-cleaned.csv");
+    showToast("Downloaded datasort-cleaned.csv");
   }
 
   function exportCleanXlsx() {
@@ -930,37 +905,36 @@
     const ws = window.XLSX.utils.json_to_sheet(getExportableRows());
     const wb = window.XLSX.utils.book_new();
     window.XLSX.utils.book_append_sheet(wb, ws, "Cleaned Data");
-    window.XLSX.writeFile(wb, "datasort-va-cleaned.xlsx");
-    showToast("Downloaded cleaned Excel (.xlsx)!");
+    window.XLSX.writeFile(wb, "datasort-cleaned.xlsx");
+    showToast("Downloaded datasort-cleaned.xlsx");
   }
 
-  async function copyClientReport() {
+  async function copySummaryReport() {
     if (!state.audit) return;
     const a = state.audit;
     const catLines = Object.entries(a.categoryCounts)
-      .map(([cat, count]) => `• ${cat}: ${count}`)
+      .map(([cat, count]) => `- ${cat}: ${count}`)
       .join("\n");
 
     const report = [
-      `DataSort VA — Client Data & Document Audit Report`,
-      `Prepared by: Ross Mathew Philip C. Gequilapo (Tech & Ops VA)`,
-      `--------------------------------------------------`,
+      `DataSort Summary Report`,
+      `-----------------------`,
       `Files Processed: ${state.files.length}`,
-      `Clean Records Ready: ${a.totalClean} (from ${a.totalRaw} raw records)`,
+      `Clean Records: ${a.totalClean} (from ${a.totalRaw} raw)`,
       `Duplicates Removed: ${a.dupesRemoved}`,
-      `Auto-Fixed Formatting: ${a.fixedCount}`,
+      `Formatting Fixed: ${a.fixedCount}`,
       `Flagged for Review: ${a.flaggedCount}`,
-      `Data Health Score: ${a.healthScore}%`,
+      `Data Health: ${a.healthScore}%`,
       ``,
-      `Category Breakdown:`,
+      `Categories:`,
       catLines,
     ].join("\n");
 
     try {
       await navigator.clipboard.writeText(report);
-      showToast("Client audit report copied to clipboard!");
+      showToast("Summary copied to clipboard");
     } catch {
-      showToast("Could not access clipboard in this browser.");
+      showToast("Could not copy to clipboard");
     }
   }
 
@@ -975,51 +949,51 @@
     URL.revokeObjectURL(url);
   }
 
-  // ---------- 1-Click Sample Messy Pack (Demo Mode) ----------
-  function loadSampleMessyPack() {
+  // ---------- Sample Files (Demo Mode) ----------
+  function loadSampleFiles() {
     resetWorkspace(true);
 
-    const sampleLeadRows = [
-      { Name: "  maria santos ", Email: "MARIA@ACMECORP.COM", Role_or_Type: "Founder & CEO", Budget: "5500", Notes: "Urgent: wants VA ops support this week", _sourceFile: "Q4_Client_Leads.csv" },
-      { Name: "john   reyes", Email: "john.reyes@gmail.com", Role_or_Type: "Marketing Manager", Budget: "1200", Notes: "Needs weekly lead list cleanup", _sourceFile: "Q4_Client_Leads.csv" },
-      { Name: "Maria Santos", Email: "maria@acmecorp.com", Role_or_Type: "Founder & CEO", Budget: "5500", Notes: "Duplicate entry from web form", _sourceFile: "Q4_Client_Leads.csv" },
-      { Name: "elena cruz", Email: "elena.cruz@invalid-email", Role_or_Type: "Operations Director", Budget: "4200", Notes: "Asked for CRM audit & SOPs", _sourceFile: "Q4_Client_Leads.csv" },
-      { Name: "david tan", Email: "david@northstar.io", Role_or_Type: "VP of Sales", Budget: "6800", Notes: "Ready for discovery call ASAP", _sourceFile: "Q4_Client_Leads.csv" },
-      { Name: "  sarah lim", Email: "sarahlim@yahoo.com", Role_or_Type: "E-commerce Owner", Budget: "2400", Notes: "Needs inbox & order tracking help", _sourceFile: "Q4_Client_Leads.csv" },
-      { Name: "", Email: "", Role_or_Type: "", Budget: "", Notes: "", _sourceFile: "Q4_Client_Leads.csv" },
+    const sampleRows = [
+      { Name: "  maria santos ", Email: "MARIA@ACMECORP.COM", Type: "Founder & CEO", Amount: "5500", Notes: "Urgent: requested onboarding call this week", _sourceFile: "Q4_Contacts.csv" },
+      { Name: "john   reyes", Email: "john.reyes@gmail.com", Type: "Marketing Manager", Amount: "1200", Notes: "Interested in weekly data reports", _sourceFile: "Q4_Contacts.csv" },
+      { Name: "Maria Santos", Email: "maria@acmecorp.com", Type: "Founder & CEO", Amount: "5500", Notes: "Duplicate form submission", _sourceFile: "Q4_Contacts.csv" },
+      { Name: "elena cruz", Email: "elena.cruz@invalid-email", Type: "Operations Director", Amount: "4200", Notes: "Requested CRM audit and cleanup", _sourceFile: "Q4_Contacts.csv" },
+      { Name: "david tan", Email: "david@northstar.io", Type: "VP of Sales", Amount: "6800", Notes: "Priority follow-up ASAP", _sourceFile: "Q4_Contacts.csv" },
+      { Name: "  sarah lim", Email: "sarahlim@yahoo.com", Type: "Store Owner", Amount: "2400", Notes: "Needs order sheet cleanup", _sourceFile: "Q4_Contacts.csv" },
+      { Name: "", Email: "", Type: "", Amount: "", Notes: "", _sourceFile: "Q4_Contacts.csv" },
     ];
 
     const samplePdfDoc = {
       Name: "Invoice CloudTools Nov 2026",
       Email: "billing@cloudtools.io",
-      Role_or_Type: "Invoice / Finance",
-      Budget: "480",
-      Notes: "Invoice #CT-8841 — CloudTools SaaS Subscription renewal. Total Due: $480.00. Payment due in 7 days.",
-      _fullText: "Invoice #CT-8841 CloudTools SaaS Software Subscription renewal Total Due $480.00 billing@cloudtools.io",
+      Type: "Finance / Invoice",
+      Amount: "480",
+      Notes: "Invoice #CT-8841 — CloudTools Subscription renewal. Total Due: $480.00.",
+      _fullText: "Invoice #CT-8841 CloudTools Software Subscription renewal Total Due $480.00 billing@cloudtools.io",
       _sourceFile: "Invoice_CloudTools_Nov.pdf",
     };
 
     const sampleWordDoc = {
-      Name: "Weekly Founder Sync Notes",
+      Name: "Weekly Team Sync Notes",
       Email: "alex@brightops.co",
-      Role_or_Type: "Meeting Notes / SOP",
-      Budget: "",
-      Notes: "Agenda & Action Items: 1) Clean Q4 CRM leads, 2) Organize vendor invoices, 3) Draft inbox zero SOP.",
-      _fullText: "Weekly Founder Sync Meeting Notes Agenda Action Items SOP follow-up alex@brightops.co",
-      _sourceFile: "Weekly_Founder_Sync.docx",
+      Type: "Notes / Docs",
+      Amount: "",
+      Notes: "Agenda & Action Items: 1) Clean Q4 contacts, 2) Sort vendor invoices, 3) Share updated spreadsheet.",
+      _fullText: "Weekly Team Sync Meeting Notes Agenda Action Items follow-up alex@brightops.co",
+      _sourceFile: "Weekly_Team_Sync.docx",
     };
 
     state.files = [
       {
         id: "demo_csv",
-        name: "Q4_Client_Leads.csv",
+        name: "Q4_Contacts.csv",
         ext: "CSV",
         size: "2.4 KB",
         kind: "spreadsheet",
-        autoCategory: "Lead / Contact List",
+        autoCategory: "Contacts",
         autoColor: "teal",
-        recordCount: sampleLeadRows.length,
-        records: sampleLeadRows,
+        recordCount: sampleRows.length,
+        records: sampleRows,
       },
       {
         id: "demo_pdf",
@@ -1027,7 +1001,7 @@
         ext: "PDF",
         size: "148 KB",
         kind: "document",
-        autoCategory: "Invoice / Finance",
+        autoCategory: "Finance / Invoice",
         autoColor: "amber",
         recordCount: 1,
         wordCount: 42,
@@ -1035,11 +1009,11 @@
       },
       {
         id: "demo_docx",
-        name: "Weekly_Founder_Sync.docx",
+        name: "Weekly_Team_Sync.docx",
         ext: "DOCX",
         size: "36 KB",
         kind: "document",
-        autoCategory: "Meeting Notes / SOP",
+        autoCategory: "Notes / Docs",
         autoColor: "blue",
         recordCount: 1,
         wordCount: 58,
@@ -1047,10 +1021,9 @@
       },
     ];
 
-    // Pre-populate 2 helpful custom rules so the user immediately sees pre-clean categorization
     state.customRules = [
-      { id: "demo_r1", category: "Hot Decision Maker", field: "__ALL__", operator: "contains", value: "CEO, Founder, Director, VP", color: "emerald" },
-      { id: "demo_r2", category: "Finance / SaaS Bill", field: "__ALL__", operator: "contains", value: "invoice, subscription, billing, due", color: "amber" },
+      { id: "demo_r1", category: "Key Contact", field: "__ALL__", operator: "contains", value: "CEO, Founder, Director, VP", color: "emerald" },
+      { id: "demo_r2", category: "Finance / Billing", field: "__ALL__", operator: "contains", value: "invoice, subscription, billing, due", color: "amber" },
     ];
 
     rebuildColumnDropdown();
@@ -1058,7 +1031,7 @@
     renderRulesList();
     els.runCleanBtn.disabled = false;
     updateStepper(2);
-    showToast("Sample messy pack (CSV + PDF + DOCX) loaded! Tweak rules or click Run Clean.");
+    showToast("Sample files loaded (CSV + PDF + DOCX)");
   }
 
   function resetWorkspace(silent = false) {
@@ -1075,34 +1048,7 @@
     renderRulesList();
     els.resultsDashboard.hidden = true;
     updateStepper(1);
-    if (!silent) showToast("Workspace reset.");
-  }
-
-  // ---------- Contact Form ----------
-  function initContact() {
-    els.contactForm?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = $("clientName").value.trim();
-      const email = $("clientEmail").value.trim();
-      const need = $("clientNeed").value;
-      const msg = $("clientMsg").value.trim();
-
-      const subject = encodeURIComponent(`VA Inquiry: ${need} — from ${name}`);
-      const body = encodeURIComponent(
-        `Hi Ross,\n\nMy name is ${name} (${email}).\nI'm looking for help with: ${need}.\n\nDetails:\n${msg}\n\nBest,\n${name}`
-      );
-      window.location.href = `mailto:rossmathewphilipgequilapo@gmail.com?subject=${subject}&body=${body}`;
-      showToast("Opening your email client with a drafted message!");
-    });
-
-    els.copyEmailBtn?.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText("rossmathewphilipgequilapo@gmail.com");
-        showToast("Copied rossmathewphilipgequilapo@gmail.com!");
-      } catch {
-        showToast("Email: rossmathewphilipgequilapo@gmail.com");
-      }
-    });
+    if (!silent) showToast("Workspace reset");
   }
 
   function escapeHtml(str) {
