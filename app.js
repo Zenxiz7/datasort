@@ -1,6 +1,7 @@
 /* =========================================================
    DataSort — Smart Document & Data Organizer
    100% Client-Side (CSV, XLSX, PDF, DOCX, TXT, JSON)
+   Supports Automatic Mode + Custom Pre-Clean Mode
    ========================================================= */
 
 (() => {
@@ -14,6 +15,7 @@
   // ---------- State ----------
   const state = {
     files: [],
+    categoryMode: "auto", // "auto" | "custom"
     customRules: [],
     cleanedRows: [],
     allColumns: [],
@@ -34,6 +36,12 @@
     fileCountSummary: $("fileCountSummary"),
     uploadedFilesWrap: $("uploadedFilesWrap"),
     uploadedFilesGrid: $("uploadedFilesGrid"),
+    modeAutoBtn: $("modeAutoBtn"),
+    modeCustomBtn: $("modeCustomBtn"),
+    autoModePanel: $("autoModePanel"),
+    autoModeSummary: $("autoModeSummary"),
+    quickAutoCleanBtn: $("quickAutoCleanBtn"),
+    customModePanel: $("customModePanel"),
     customRuleForm: $("customRuleForm"),
     ruleCategory: $("ruleCategory"),
     ruleField: $("ruleField"),
@@ -74,6 +82,7 @@
     if (els.yearSpan) els.yearSpan.textContent = new Date().getFullYear();
     initTheme();
     initDropZone();
+    initCategoryMode();
     initRuleBuilder();
     initCleaningAndExport();
     refreshIcons();
@@ -96,17 +105,17 @@
     }, 3000);
   }
 
-  // ---------- Theme Toggle (Light Default + Dark Toggle) ----------
+  // ---------- Theme Toggle (Dark Crimson Default + Light Toggle) ----------
   function initTheme() {
-    const saved = localStorage.getItem("datasort_theme");
-    const theme = saved === "dark" ? "dark" : "light";
+    const saved = localStorage.getItem("datasort_theme_v2");
+    const theme = saved === "light" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", theme);
 
     els.themeToggle?.addEventListener("click", () => {
       const current = document.documentElement.getAttribute("data-theme");
       const next = current === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("datasort_theme", next);
+      localStorage.setItem("datasort_theme_v2", next);
       if (state.audit) renderCharts();
     });
   }
@@ -119,6 +128,54 @@
       if (stepNum < activeStep) el.classList.add("completed");
       if (stepNum === activeStep) el.classList.add("active");
     });
+  }
+
+  // ---------- Step 2 Mode Switcher (Automatic vs Custom) ----------
+  function initCategoryMode() {
+    els.modeAutoBtn?.addEventListener("click", () => setCategoryMode("auto"));
+    els.modeCustomBtn?.addEventListener("click", () => setCategoryMode("custom"));
+    els.quickAutoCleanBtn?.addEventListener("click", () => {
+      setCategoryMode("auto", true);
+      runCleanAndAudit();
+    });
+  }
+
+  function setCategoryMode(mode, silent = false) {
+    state.categoryMode = mode;
+    const isAuto = mode === "auto";
+
+    els.modeAutoBtn?.classList.toggle("active", isAuto);
+    els.modeCustomBtn?.classList.toggle("active", !isAuto);
+    els.modeAutoBtn?.setAttribute("aria-pressed", String(isAuto));
+    els.modeCustomBtn?.setAttribute("aria-pressed", String(!isAuto));
+
+    if (els.autoModePanel) els.autoModePanel.hidden = !isAuto;
+    if (els.customModePanel) els.customModePanel.hidden = isAuto;
+
+    updateAutoModeSummary();
+    if (!silent) {
+      showToast(isAuto ? "Automatic categorization enabled" : "Custom category rules enabled");
+    }
+  }
+
+  function updateAutoModeSummary() {
+    const total = getAllRawRecords().length;
+    if (!els.autoModeSummary) return;
+    if (!total) {
+      els.autoModeSummary.innerHTML =
+        `Drop files in Step 1, then click <strong>Clean Automatically Now</strong> to auto-sort categories, remove duplicates, and fix formatting in one click.`;
+    } else {
+      const autoSet = new Set(state.files.map((f) => f.autoCategory));
+      els.autoModeSummary.innerHTML =
+        `<strong>${total} records</strong> ready across <strong>${state.files.length} file${state.files.length === 1 ? "" : "s"}</strong> (auto-detected: ${Array.from(autoSet).map(escapeHtml).join(", ")}). Click to clean immediately!`;
+    }
+  }
+
+  function syncCleanButtons() {
+    const hasFiles = state.files.length > 0;
+    if (els.runCleanBtn) els.runCleanBtn.disabled = !hasFiles;
+    if (els.quickAutoCleanBtn) els.quickAutoCleanBtn.disabled = !hasFiles;
+    updateAutoModeSummary();
   }
 
   // ---------- Step 1: Universal Multi-File Parsing ----------
@@ -183,9 +240,9 @@
       rebuildColumnDropdown();
       renderUploadedFiles();
       renderRulesList();
-      els.runCleanBtn.disabled = false;
+      syncCleanButtons();
       updateStepper(2);
-      showToast(`Loaded & categorized ${added} file${added > 1 ? "s" : ""}`);
+      showToast(`Loaded & auto-categorized ${added} file${added > 1 ? "s" : ""}`);
     }
   }
 
@@ -324,7 +381,7 @@
       return { label: "Finance / Invoice", color: "amber" };
     }
     if (/(lead|prospect|ceo|founder|linkedin|email|phone|company|crm|contact)/.test(hay)) {
-      return { label: "Contacts", color: "teal" };
+      return { label: "Contacts", color: "crimson" };
     }
     if (/(meeting|minutes|agenda|action items|notes|checklist|standup|sync)/.test(hay)) {
       return { label: "Notes / Docs", color: "blue" };
@@ -340,6 +397,32 @@
       : { label: "Document", color: "slate" };
   }
 
+  // Row-level automatic categorization when in Automatic Mode
+  function autoClassifyRow(row, fallbackCategory, fallbackColor) {
+    const text = Object.entries(row)
+      .filter(([k]) => !k.startsWith("_") || k === "_fullText" || k === "_sourceFile")
+      .map(([, v]) => String(v ?? ""))
+      .join(" ")
+      .toLowerCase();
+
+    if (/(invoice|receipt|billing|subscription|total due|overdue|payment)/.test(text)) {
+      return { label: "Finance / Invoice", color: "amber" };
+    }
+    if (/(ceo|founder|director|vp|owner|chief|president)/.test(text)) {
+      return { label: "Decision Maker", color: "crimson" };
+    }
+    if (/(meeting|agenda|action items|sync|minutes|notes)/.test(text)) {
+      return { label: "Notes / Docs", color: "blue" };
+    }
+    if (/(urgent|asap|priority)/.test(text)) {
+      return { label: "Priority", color: "rose" };
+    }
+    if (/(order|inventory|sku|shipping|store)/.test(text)) {
+      return { label: "Orders / Commerce", color: "emerald" };
+    }
+    return { label: fallbackCategory || "General", color: fallbackColor || "slate" };
+  }
+
   function formatBytes(bytes) {
     if (!bytes && bytes !== 0) return "Sample";
     if (bytes < 1024) return bytes + " B";
@@ -352,12 +435,12 @@
     if (!state.files.length) {
       els.uploadedFilesWrap.hidden = true;
       els.fileCountSummary.textContent = "No files loaded yet";
-      els.runCleanBtn.disabled = true;
+      syncCleanButtons();
       return;
     }
 
     els.uploadedFilesWrap.hidden = false;
-    els.fileCountSummary.textContent = `${state.files.length} file${state.files.length > 1 ? "s" : ""} (${totalRecords} records)`;
+    els.fileCountSummary.textContent = `${state.files.length} file${state.files.length > 1 ? "s" : ""} • ${totalRecords} records`;
 
     els.uploadedFilesGrid.innerHTML = state.files
       .map(
@@ -387,6 +470,7 @@
         rebuildColumnDropdown();
         renderUploadedFiles();
         renderRulesList();
+        syncCleanButtons();
         if (!state.files.length) {
           els.resultsDashboard.hidden = true;
           updateStepper(1);
@@ -424,7 +508,7 @@
     }
   }
 
-  // ---------- Step 2: Pre-Clean Custom Categorizer ----------
+  // ---------- Step 2: Custom Rule Builder ----------
   function initRuleBuilder() {
     els.customRuleForm?.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -448,7 +532,7 @@
       els.ruleCategory.value = "";
       els.ruleKeywords.value = "";
       renderRulesList();
-      showToast(`Added category "${category}"`);
+      showToast(`Added custom category "${category}"`);
     });
 
     document.querySelectorAll("[data-preset]").forEach((btn) => {
@@ -459,9 +543,9 @@
   function applyPreset(presetKey) {
     const presets = {
       contacts: [
-        { category: "Key Contact", field: "__ALL__", operator: "contains", value: "CEO, Founder, Director, VP, Owner", color: "emerald" },
-        { category: "Priority", field: "__ALL__", operator: "contains", value: "urgent, asap, priority, call", color: "rose" },
-        { category: "High Value", field: "Amount", operator: "gt", value: "3000", color: "teal" },
+        { category: "Key Contact", field: "__ALL__", operator: "contains", value: "CEO, Founder, Director, VP, Owner", color: "crimson" },
+        { category: "Priority", field: "__ALL__", operator: "contains", value: "urgent, asap, priority, call", color: "amber" },
+        { category: "High Value", field: "Amount", operator: "gt", value: "3000", color: "emerald" },
       ],
       finance: [
         { category: "Software / SaaS", field: "__ALL__", operator: "contains", value: "cloud, software, subscription, notion, slack, zoom", color: "blue" },
@@ -470,11 +554,11 @@
       docs: [
         { category: "Finance", field: "__ALL__", operator: "contains", value: "invoice, receipt, billing, total due, usd, php", color: "amber" },
         { category: "Meeting Notes", field: "__ALL__", operator: "contains", value: "meeting, action items, agenda, follow-up, sync", color: "blue" },
-        { category: "Directory", field: "__ALL__", operator: "contains", value: "contact, founder, manager, company", color: "teal" },
+        { category: "Directory", field: "__ALL__", operator: "contains", value: "contact, founder, manager, company", color: "crimson" },
       ],
       emailType: [
         { category: "Personal Email", field: "Email", operator: "contains", value: "gmail.com, yahoo.com, hotmail.com", color: "amber" },
-        { category: "Work Email", field: "Email", operator: "not_contains", value: "gmail.com, yahoo.com, hotmail.com", color: "teal" },
+        { category: "Work Email", field: "Email", operator: "not_contains", value: "gmail.com, yahoo.com, hotmail.com", color: "crimson" },
       ],
     };
 
@@ -490,7 +574,7 @@
     });
 
     renderRulesList();
-    showToast(`Preset added`);
+    showToast("Preset rules added");
   }
 
   function evaluateRuleOnRecord(rule, record) {
@@ -532,10 +616,10 @@
 
     if (!state.customRules.length) {
       els.rulesList.innerHTML =
-        `<div class="empty-inline">No custom categories yet. Type one above or click a preset to get started.</div>`;
+        `<div class="empty-inline">No custom categories yet. Type one above or click a preset.</div>`;
       els.liveMatchPreview.textContent = rawRecords.length
-        ? `${rawRecords.length} records ready — add custom rules or clean with auto-categories`
-        : "Add a rule above or pick a preset to tag your data before cleaning";
+        ? `${rawRecords.length} records loaded — add rules or switch to Automatic`
+        : "Add a rule above or pick a preset";
       return;
     }
 
@@ -569,7 +653,7 @@
       .join("");
 
     els.liveMatchPreview.textContent = rawRecords.length
-      ? `Pre-clean preview: ${matchedSet.size} of ${rawRecords.length} records match your custom categories`
+      ? `Live preview: ${matchedSet.size} of ${rawRecords.length} records match your custom categories`
       : `${state.customRules.length} rule${state.customRules.length > 1 ? "s" : ""} ready — drop files in Step 1`;
 
     els.rulesList.querySelectorAll("[data-del-rule]").forEach((btn) => {
@@ -605,6 +689,7 @@
     const doCase = els.optCase.checked;
     const doValidate = els.optValidateEmail.checked;
     const doDropEmpty = els.optDropEmpty.checked;
+    const useCustom = state.categoryMode === "custom" && state.customRules.length > 0;
 
     const seenKeys = new Set();
     let dupesRemoved = 0;
@@ -649,13 +734,29 @@
         continue;
       }
 
-      const matchedRule = state.customRules.find((rule) =>
-        evaluateRuleOnRecord(rule, { ...row, _fullText: raw._fullText || "", _sourceFile: raw._sourceFile })
-      );
+      // Categorize based on selected mode (Automatic vs Custom)
+      let finalCategory = raw._autoFileCategory || "General";
+      let finalColor = raw._autoFileColor || "slate";
 
-      const finalCategory = matchedRule ? matchedRule.category : raw._autoFileCategory || "Uncategorized";
-      const finalColor = matchedRule ? matchedRule.color : raw._autoFileColor || "slate";
-      if (matchedRule || raw._autoFileCategory) categorizedCount++;
+      if (useCustom) {
+        const matchedRule = state.customRules.find((rule) =>
+          evaluateRuleOnRecord(rule, { ...row, _fullText: raw._fullText || "", _sourceFile: raw._sourceFile })
+        );
+        if (matchedRule) {
+          finalCategory = matchedRule.category;
+          finalColor = matchedRule.color;
+        }
+      } else {
+        const autoRow = autoClassifyRow(
+          { ...row, _fullText: raw._fullText || "", _sourceFile: raw._sourceFile },
+          raw._autoFileCategory,
+          raw._autoFileColor
+        );
+        finalCategory = autoRow.label;
+        finalColor = autoRow.color;
+      }
+
+      categorizedCount++;
 
       if (doDedupe) {
         const emailCol = state.allColumns.find((c) => c.toLowerCase().includes("email"));
@@ -715,6 +816,7 @@
     state.cleanedRows = cleaned;
     state.activeFilter = "ALL";
     state.audit = {
+      mode: useCustom ? "Custom" : "Automatic",
       totalRaw: rawRecords.length,
       totalClean,
       dupesRemoved,
@@ -731,7 +833,7 @@
     updateStepper(3);
     els.resultsDashboard.hidden = false;
     els.resultsDashboard.scrollIntoView({ behavior: "smooth", block: "start" });
-    showToast(`Done — ${totalClean} records organized (${healthScore}% health)`);
+    showToast(`Cleaned (${state.audit.mode} mode) — ${totalClean} records ready`);
   }
 
   function toTitleCase(str) {
@@ -748,7 +850,7 @@
     els.kpiFilesSub.textContent = `from ${state.files.length} file${state.files.length === 1 ? "" : "s"}`;
     els.kpiDupes.textContent = String(a.dupesRemoved);
     els.kpiCategorized.textContent = String(a.categorizedCount);
-    els.kpiCatSub.textContent = `${Object.keys(a.categoryCounts).length} categories`;
+    els.kpiCatSub.textContent = `${Object.keys(a.categoryCounts).length} categories (${a.mode})`;
     els.kpiHealth.textContent = `${a.healthScore}%`;
     els.kpiIssuesSub.innerHTML = `${a.flaggedCount} flagged &bull; ${a.fixedCount} fixed`;
 
@@ -780,11 +882,11 @@
   function renderCharts() {
     if (!window.Chart || !state.audit) return;
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    const textColor = isDark ? "#cbd5e1" : "#334155";
-    const gridColor = isDark ? "rgba(148,163,184,0.14)" : "rgba(15,23,42,0.08)";
+    const textColor = isDark ? "#d6c3ca" : "#573d46";
+    const gridColor = isDark ? "rgba(244, 63, 94, 0.12)" : "rgba(225, 29, 72, 0.1)";
 
     const catEntries = Object.entries(state.audit.categoryCounts);
-    const palette = ["#0d9488", "#2563eb", "#f59e0b", "#10b981", "#e11d48", "#7c3aed", "#64748b"];
+    const palette = ["#f43f5e", "#f59e0b", "#3b82f6", "#10b981", "#8b5cf6", "#fb7185", "#94a3b8"];
 
     if (state.charts.category) state.charts.category.destroy();
     state.charts.category = new window.Chart($("categoryChart"), {
@@ -825,8 +927,8 @@
               state.audit.flaggedCount,
               state.audit.dupesRemoved,
             ],
-            backgroundColor: ["#10b981", "#0d9488", "#f59e0b", "#64748b"],
-            borderRadius: 6,
+            backgroundColor: ["#10b981", "#f43f5e", "#f59e0b", "#64748b"],
+            borderRadius: 7,
           },
         ],
       },
@@ -865,7 +967,7 @@
           }
           if (col === "Status") {
             const color =
-              row.Status === "Needs Review" ? "rose" : row.Status === "Fixed" ? "teal" : "emerald";
+              row.Status === "Needs Review" ? "crimson" : row.Status === "Fixed" ? "amber" : "emerald";
             const titleAttr = row._issues ? ` title="${escapeHtml(row._issues)}"` : "";
             return `<td><span class="tag tag-${color}"${titleAttr}>${escapeHtml(row.Status)}${row._issues ? " (" + escapeHtml(row._issues) + ")" : ""}</span></td>`;
           }
@@ -917,8 +1019,8 @@
       .join("\n");
 
     const report = [
-      `DataSort Summary Report`,
-      `-----------------------`,
+      `DataSort Summary Report (${a.mode} Mode)`,
+      `------------------------------------`,
       `Files Processed: ${state.files.length}`,
       `Clean Records: ${a.totalClean} (from ${a.totalRaw} raw)`,
       `Duplicates Removed: ${a.dupesRemoved}`,
@@ -991,7 +1093,7 @@
         size: "2.4 KB",
         kind: "spreadsheet",
         autoCategory: "Contacts",
-        autoColor: "teal",
+        autoColor: "crimson",
         recordCount: sampleRows.length,
         records: sampleRows,
       },
@@ -1022,14 +1124,14 @@
     ];
 
     state.customRules = [
-      { id: "demo_r1", category: "Key Contact", field: "__ALL__", operator: "contains", value: "CEO, Founder, Director, VP", color: "emerald" },
+      { id: "demo_r1", category: "Key Contact", field: "__ALL__", operator: "contains", value: "CEO, Founder, Director, VP", color: "crimson" },
       { id: "demo_r2", category: "Finance / Billing", field: "__ALL__", operator: "contains", value: "invoice, subscription, billing, due", color: "amber" },
     ];
 
     rebuildColumnDropdown();
     renderUploadedFiles();
     renderRulesList();
-    els.runCleanBtn.disabled = false;
+    syncCleanButtons();
     updateStepper(2);
     showToast("Sample files loaded (CSV + PDF + DOCX)");
   }
@@ -1046,6 +1148,7 @@
     rebuildColumnDropdown();
     renderUploadedFiles();
     renderRulesList();
+    syncCleanButtons();
     els.resultsDashboard.hidden = true;
     updateStepper(1);
     if (!silent) showToast("Workspace reset");

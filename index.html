@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DataSort — Smart Document &amp; Data Organizer</title>
-  <meta name="description" content="Drop CSV, Excel, PDF, Word, or text files to auto-categorize, apply your own custom categories before cleaning, audit quality, and export clean data locally in your browser." />
+  <meta name="description" content="Drop CSV, Excel, PDF, Word, or text files to auto-categorize, apply custom categories before cleaning, audit quality, and export clean data locally in your browser." />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Styles -->
   <link rel="stylesheet" href="styles.css" />
@@ -24,7 +24,10 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <!-- Simple Top Bar -->
+  <!-- Ambient Background Glow -->
+  <div class="bg-ambient" aria-hidden="true"></div>
+
+  <!-- Top Bar -->
   <header class="navbar">
     <div class="container nav-inner">
       <a href="#top" class="brand">
@@ -39,18 +42,18 @@
 
       <div class="nav-actions">
         <div class="privacy-pill" title="All files are processed locally in your browser">
-          <i data-lucide="lock"></i>
+          <span class="live-dot"></span>
           <span>100% Local</span>
         </div>
         <button id="loadSampleBtn" class="btn btn-outline btn-sm" type="button">
-          <i data-lucide="flask-conical"></i>
+          <i data-lucide="sparkles"></i>
           Load Sample Files
         </button>
         <button id="resetAllBtn" class="btn btn-ghost btn-sm" type="button" title="Clear all files and rules">
           <i data-lucide="rotate-ccw"></i>
           Reset
         </button>
-        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle Light / Dark Mode">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle light/dark mode" title="Toggle Light / Dark Mode">
           <i data-lucide="moon" class="icon-moon"></i>
           <i data-lucide="sun" class="icon-sun"></i>
         </button>
@@ -60,11 +63,15 @@
 
   <main id="top" class="main-wrap">
     <div class="container">
-      <!-- Compact App Intro -->
+      <!-- Compact Hero Intro -->
       <section class="app-intro">
-        <h1>Organize, categorize &amp; clean your files in seconds</h1>
+        <div class="intro-kicker">
+          <i data-lucide="zap"></i>
+          <span>Fast &bull; Private &bull; Multi-Format</span>
+        </div>
+        <h1>Organize, categorize &amp; clean your files <span class="text-glow">instantly</span></h1>
         <p>
-          Drop spreadsheets (<strong>CSV, Excel</strong>) or documents (<strong>PDF, DOCX, TXT, JSON</strong>). Auto-sort files on upload, type your <strong>own custom categories before cleaning</strong>, and export clean results.
+          Drop spreadsheets (<strong>CSV, Excel</strong>) or documents (<strong>PDF, DOCX, TXT, JSON</strong>). Auto-sort everything in one click, or define your own custom categories before cleaning.
         </p>
       </section>
 
@@ -81,8 +88,8 @@
         <div class="step-pill" data-step-indicator="2">
           <span class="step-num">2</span>
           <div>
-            <strong>Custom Categories</strong>
-            <small>Define your rules pre-clean</small>
+            <strong>Categorize Mode</strong>
+            <small>Automatic or Custom rules</small>
           </div>
         </div>
         <div class="step-connector"></div>
@@ -99,7 +106,7 @@
       <section class="workspace-card">
         <div class="card-title-row">
           <h2><span class="step-badge">Step 1</span> Drop Files</h2>
-          <span id="fileCountSummary" class="muted-text">No files loaded yet</span>
+          <span id="fileCountSummary" class="status-chip">No files loaded yet</span>
         </div>
 
         <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Drop files here or click to browse">
@@ -107,8 +114,8 @@
           <div class="drop-icon">
             <i data-lucide="upload-cloud"></i>
           </div>
-          <h3>Drag &amp; drop files here, or <span class="accent-underline">browse</span></h3>
-          <p>Supports <strong>.CSV, .XLSX, .XLS, .PDF, .DOCX, .TXT, .JSON</strong> — files are automatically read and categorized by content.</p>
+          <h3>Drag &amp; drop files here, or <span class="accent-underline">browse files</span></h3>
+          <p>Supports <strong>.CSV, .XLSX, .XLS, .PDF, .DOCX, .TXT, .JSON</strong> — automatically read &amp; categorized on drop.</p>
           <div class="format-chips">
             <span class="chip">CSV / Excel</span>
             <span class="chip">PDF</span>
@@ -121,86 +128,136 @@
         <div id="uploadedFilesWrap" class="uploaded-files-wrap" hidden>
           <div class="sub-header">
             <h3>Auto-Categorized Files</h3>
-            <span class="muted-text">Automatically classified by file type &amp; content</span>
+            <span class="muted-text">Classified automatically by format &amp; content</span>
           </div>
           <div id="uploadedFilesGrid" class="files-grid"></div>
         </div>
       </section>
 
-      <!-- STEP 2: Pre-Clean Custom Categorizer -->
+      <!-- STEP 2: Automatic OR Custom Categorizer -->
       <section class="workspace-card">
         <div class="card-title-row">
           <div>
-            <h2><span class="step-badge">Step 2</span> Custom Categories (Before Cleaning)</h2>
-            <p class="card-sub">Type your own category names and keywords to group matching rows or documents automatically before cleaning.</p>
+            <h2><span class="step-badge">Step 2</span> Categorization Mode</h2>
+            <p class="card-sub">Keep <strong>Automatic</strong> to clean right away with smart detection, or switch to <strong>Custom</strong> to type your own categories.</p>
           </div>
-          <div class="preset-bar">
-            <span class="preset-label">Presets:</span>
+        </div>
+
+        <!-- Interactive Mode Cards -->
+        <div class="mode-grid" role="radiogroup" aria-label="Categorization mode">
+          <button type="button" id="modeAutoBtn" class="mode-card active" data-mode="auto" aria-pressed="true">
+            <div class="mode-icon">
+              <i data-lucide="wand-2"></i>
+            </div>
+            <div class="mode-body">
+              <div class="mode-title-row">
+                <strong>Automatic Categorization</strong>
+                <span class="mini-pill">Recommended</span>
+              </div>
+              <p>Automatically sorts contacts, invoices, notes, orders &amp; documents—zero setup needed. Jump straight to cleaning.</p>
+            </div>
+            <span class="mode-check"><i data-lucide="check"></i></span>
+          </button>
+
+          <button type="button" id="modeCustomBtn" class="mode-card" data-mode="custom" aria-pressed="false">
+            <div class="mode-icon">
+              <i data-lucide="sliders-horizontal"></i>
+            </div>
+            <div class="mode-body">
+              <div class="mode-title-row">
+                <strong>Custom Categories (Pre-Clean)</strong>
+                <span class="mini-pill mini-pill-muted">Manual Rules</span>
+              </div>
+              <p>Type your own category names, keywords, or number rules to group records your way before cleaning.</p>
+            </div>
+            <span class="mode-check"><i data-lucide="check"></i></span>
+          </button>
+        </div>
+
+        <!-- Automatic Mode Panel -->
+        <div id="autoModePanel" class="auto-mode-panel">
+          <div class="auto-panel-info">
+            <i data-lucide="sparkles"></i>
+            <div>
+              <strong>Smart Auto-Categorizer is active</strong>
+              <p id="autoModeSummary">Drop files in Step 1, then click <strong>Clean Automatically</strong> to detect categories, remove duplicates, and fix formatting in one click.</p>
+            </div>
+          </div>
+          <button id="quickAutoCleanBtn" class="btn btn-primary" type="button" disabled>
+            <i data-lucide="zap"></i>
+            Clean Automatically Now
+          </button>
+        </div>
+
+        <!-- Custom Mode Panel -->
+        <div id="customModePanel" class="custom-mode-panel" hidden>
+          <div class="preset-row">
+            <span class="preset-label">Quick Presets:</span>
             <button type="button" class="chip-btn" data-preset="contacts">Contacts</button>
             <button type="button" class="chip-btn" data-preset="finance">Finance</button>
             <button type="button" class="chip-btn" data-preset="docs">Documents</button>
             <button type="button" class="chip-btn" data-preset="emailType">Email Type</button>
           </div>
-        </div>
 
-        <form id="customRuleForm" class="rule-builder-form">
-          <div class="form-group">
-            <label for="ruleCategory">Category Name</label>
-            <input id="ruleCategory" type="text" placeholder="e.g., Priority, Urgent, Paid" required />
-          </div>
+          <form id="customRuleForm" class="rule-builder-form">
+            <div class="form-group">
+              <label for="ruleCategory">Category Name</label>
+              <input id="ruleCategory" type="text" placeholder="e.g., Priority, Urgent, Paid" required />
+            </div>
 
-          <div class="form-group">
-            <label for="ruleField">Scan Field</label>
-            <select id="ruleField">
-              <option value="__ALL__">All Fields / Full Content</option>
-            </select>
-          </div>
+            <div class="form-group">
+              <label for="ruleField">Scan Field</label>
+              <select id="ruleField">
+                <option value="__ALL__">All Fields / Full Content</option>
+              </select>
+            </div>
 
-          <div class="form-group">
-            <label for="ruleOperator">Condition</label>
-            <select id="ruleOperator">
-              <option value="contains">Contains any keyword</option>
-              <option value="not_contains">Does NOT contain</option>
-              <option value="gt">Greater than (number)</option>
-              <option value="lt">Less than (number)</option>
-              <option value="equals">Exact match</option>
-            </select>
-          </div>
+            <div class="form-group">
+              <label for="ruleOperator">Condition</label>
+              <select id="ruleOperator">
+                <option value="contains">Contains any keyword</option>
+                <option value="not_contains">Does NOT contain</option>
+                <option value="gt">Greater than (number)</option>
+                <option value="lt">Less than (number)</option>
+                <option value="equals">Exact match</option>
+              </select>
+            </div>
 
-          <div class="form-group">
-            <label for="ruleKeywords">Keywords / Value <small>(comma-separated)</small></label>
-            <input id="ruleKeywords" type="text" placeholder="e.g., CEO, Founder, urgent, paid" required />
-          </div>
+            <div class="form-group">
+              <label for="ruleKeywords">Keywords / Value <small>(comma-separated)</small></label>
+              <input id="ruleKeywords" type="text" placeholder="e.g., CEO, Founder, urgent, paid" required />
+            </div>
 
-          <div class="form-group">
-            <label for="ruleColor">Color</label>
-            <select id="ruleColor">
-              <option value="teal">Teal</option>
-              <option value="emerald">Emerald</option>
-              <option value="blue">Blue</option>
-              <option value="amber">Amber</option>
-              <option value="rose">Rose</option>
-              <option value="violet">Violet</option>
-            </select>
-          </div>
+            <div class="form-group">
+              <label for="ruleColor">Color</label>
+              <select id="ruleColor">
+                <option value="crimson">Crimson</option>
+                <option value="amber">Amber</option>
+                <option value="emerald">Emerald</option>
+                <option value="blue">Blue</option>
+                <option value="violet">Violet</option>
+                <option value="teal">Teal</option>
+              </select>
+            </div>
 
-          <div class="form-group">
-            <label>&nbsp;</label>
-            <button type="submit" class="btn btn-primary">
-              <i data-lucide="plus"></i>
-              Add
-            </button>
-          </div>
-        </form>
+            <div class="form-group">
+              <label>&nbsp;</label>
+              <button type="submit" class="btn btn-primary">
+                <i data-lucide="plus"></i>
+                Add
+              </button>
+            </div>
+          </form>
 
-        <!-- Active Custom Rules List -->
-        <div class="rules-list-wrap">
-          <div class="sub-header">
-            <h3>Active Rules <span id="ruleCountBadge" class="count-pill">0</span></h3>
-            <span id="liveMatchPreview" class="muted-text">Add a rule above or pick a preset to tag your data before cleaning</span>
-          </div>
-          <div id="rulesList" class="rules-list">
-            <div class="empty-inline">No custom categories yet. Type one above or click a preset to get started.</div>
+          <!-- Active Custom Rules List -->
+          <div class="rules-list-wrap">
+            <div class="sub-header">
+              <h3>Active Custom Rules <span id="ruleCountBadge" class="count-pill">0</span></h3>
+              <span id="liveMatchPreview" class="muted-text">Add a rule above or pick a preset</span>
+            </div>
+            <div id="rulesList" class="rules-list">
+              <div class="empty-inline">No custom categories yet. Type one above or click a preset.</div>
+            </div>
           </div>
         </div>
       </section>
@@ -210,7 +267,7 @@
         <div class="card-title-row">
           <div>
             <h2><span class="step-badge">Step 3</span> Clean, Audit &amp; Export</h2>
-            <p class="card-sub">Choose what to clean, then run the audit to view your summary and export clean files.</p>
+            <p class="card-sub">Toggle cleanup actions below, then run to view your quality dashboard and export clean files.</p>
           </div>
           <button id="runCleanBtn" class="btn btn-primary btn-lg" type="button" disabled>
             <i data-lucide="play"></i>
